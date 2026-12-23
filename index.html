@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta property="og:title" content="🚗 마중">
+<meta property="og:description" content="몇 시쯤 어디로 나오는지 앱에서 확인해요">
+<title>🚗 마중 · 비행수첩</title>
+<!-- 마중 링크 페이지. 내용은 주소의 # 뒤에만 있어 서버로 가지 않는다. -->
+<style>
+  :root { --back: #fff7ef; --card: #fffdf9; --ink: #2b1d12; --soft: #75614f; --accent: #b84a00; --on: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --back: #1d140e; --card: #2c1f16; --ink: #fff3e6; --soft: #cdb8a5; --accent: #ffa45c; --on: #2b1500; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; padding: 24px 16px; display: grid; align-content: center; justify-items: center; background: var(--back); color: var(--ink);
+         font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", Roboto, sans-serif; word-break: keep-all; }
+  main { width: 100%; max-width: 420px; padding: 24px; border-radius: 24px; background: var(--card); }
+  p { margin: 0; }
+  h1 { margin: 4px 0 8px; font-size: 34px; line-height: 1.2; }
+  .strong { font-weight: 600; }
+  .soft { color: var(--soft); font-size: 15px; }
+  .button { display: block; margin: 24px 0 12px; padding: 15px; border-radius: 14px; background: var(--accent); color: var(--on); font-size: 18px; font-weight: 700; text-align: center; text-decoration: none; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <p class="strong" id="day">🚗 마중</p>
+  <h1 id="title">링크를 읽는 중이에요</h1>
+  <p class="strong" id="place"></p>
+  <p class="soft" id="flight"></p>
+  <div id="open" hidden>
+    <a class="button" id="app">앱에서 나오는 시각 보기</a>
+    <p class="soft">눌러도 그대로면 이 폰에 비행수첩 앱이 없는 거예요. <a id="airport" rel="noreferrer">공항 홈페이지</a>에서 편명으로 찾아보세요.</p>
+  </div>
+</main>
+<noscript>이 페이지를 보려면 자바스크립트를 켜 주세요.</noscript>
+<script>
+  const AIRPORTS = {
+    ICN: ['인천국제공항', 'https://www.airport.kr/'],
+    GMP: ['김포국제공항', 'https://www.airport.co.kr/gimpo/index.do'],
+  };
+  const put = (id, text) => { document.getElementById(id).textContent = text; };
+
+  function show() {
+    const code = location.hash.slice(1);
+    const match = /^([A-Z0-9]{3,7})-(\d{4})(\d{2})(\d{2})(?:([01]\d|2[0-3])([0-5]\d))?-([A-Z]{3})-(ICN|GMP)-(crew|travel)$/.exec(code);
+    const date = match && new Date(Date.UTC(+match[2], +match[3] - 1, +match[4]));
+    const good = Boolean(match) && date.getUTCMonth() === +match[3] - 1;
+    document.getElementById('open').hidden = !good;
+    if (!good) {
+      put('day', '🚗 마중');
+      put('title', '링크가 잘렸어요');
+      put('place', '보낸 사람에게 다시 보내 달라고 해 주세요.');
+      put('flight', '');
+      return;
+    }
+    const [name, site] = AIRPORTS[match[8]];
+    put('day', `🚗 ${+match[3]}/${+match[4]} (${'일월화수목금토'[date.getUTCDay()]})`);
+    put('title', match[5] ? `${match[5]}:${match[6]} 도착 예정` : `${match[1]} 도착`);
+    put('place', `📍 ${name}`);
+    put('flight', match[5] ? `${match[1]} · 시간표 기준이에요. 늦어질 수 있어요.` : '몇 시인지는 앱에서 볼 수 있어요.');
+    document.getElementById('app').href = `com.minoh.flightschedule://pickup/${code}`;
+    document.getElementById('airport').href = site;
+  }
+  show();
+  addEventListener('hashchange', show);
+</script>
+</body>
+</html>
